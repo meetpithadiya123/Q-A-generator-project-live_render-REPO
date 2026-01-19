@@ -2,31 +2,30 @@ from fastapi import FastAPI, UploadFile, File, Request
 from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-import os, threading
+import os, threading, logging
 
 from pypdf import PdfReader
-from langchain_ollama import OllamaLLM
 from langchain_core.prompts import PromptTemplate
-import logging
+from langchain_groq import ChatGroq
+
 logging.getLogger("uvicorn.access").disabled = True
 
-
-def chunk_text(text, chunk_size=2000, max_chunks=5):
+# ---------------------------
+# Helpers
+# ---------------------------
+def chunk_text(text, chunk_size=3000, max_chunks=5):
     chunks = []
     for i in range(0, len(text), chunk_size):
-        chunks.append(text[i:i+chunk_size])
+        chunks.append(text[i:i + chunk_size])
         if len(chunks) >= max_chunks:
             break
     return chunks
 
-
-
-
+# ---------------------------
+# App
+# ---------------------------
 app = FastAPI()
 
-# ---------------------------
-# Setup
-# ---------------------------
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
@@ -42,28 +41,35 @@ def set_progress(p, msg):
     print(f"[PROGRESS] {p}% - {msg}")
 
 # ---------------------------
-# LLM
+# LLM (GROQ)
 # ---------------------------
-llm = OllamaLLM(
-    model="gemma3:4b",
-    temperature=0.1,
-    repeat_penalty=1.2
+llm = ChatGroq(
+    api_key=os.getenv("GROQ_API_KEY"),
+    model="llama-3.1-8b-instant",
+    temperature=0.1
 )
 
-prompt = PromptTemplate(
-    input_variables=["context", "questions"],
-    template="""
+# ---------- Question Generator Prompt ----------
+question_prompt = PromptTemplate.from_template("""
+From the following PDF content, generate exactly 5 important university exam questions.
+Only list questions. Do NOT include answers.
+
+Content:
+{context}
+""")
+
+# ---------- Answer Generator Prompt ----------
+answer_prompt = PromptTemplate.from_template("""
 You are an exam-answer generator.
 
-STRICT RULES:
-1. Use ONLY PDF context.
-2. Answer question by question.
-3. Do NOT list all questions first.
-4. After each question, immediately give its answer.
-5. Follow format EXACTLY.
-6. Short answers only (2–4 lines).
+RULES:
+1. Use ONLY PDF context
+2. Answer one question then its answer
+3. Short exam answers (4–6 lines)
+4. No extra explanation
+5. Follow format EXACTLY
 
-FORMAT (MUST FOLLOW):
+FORMAT:
 
 Q1. <question>
 Ans: <answer>
@@ -71,46 +77,61 @@ Ans: <answer>
 Q2. <question>
 Ans: <answer>
 
-Q3. <question>
-Ans: <answer>
-
 PDF Context:
 {context}
 
 Questions:
 {questions}
-"""
-)
-
+""")
 
 # ---------------------------
-# Background worker
+# Background Worker
 # ---------------------------
 def process_pdf(path):
     try:
         set_progress(10, "Reading PDF...")
         reader = PdfReader(path)
-        full_text = "\n".join([p.extract_text() for p in reader.pages if p.extract_text()])
-        chunks = chunk_text(full_text)
-        print(f"[CHUNKS] Created: {len(chunks)} chunks")
-        text = "\n".join(chunks)
-        print("[SERVER] Page loaded")
-        print(f"[PDF] Total pages: {len(reader.pages)}")
-        print(f"[CHUNKS] Text length: {len(text)} characters")
-        
-        set_progress(30, "Extracting questions...")
-        questions = [l for l in text.split("\n") if l.strip().endswith("?")]
-        if not questions:
-            questions = ["Explain the topic"]
-        questions_text = "\n".join(questions[:5])
-
-        set_progress(60, "AI thinking...")
-        result = llm.invoke(
-            prompt.format(context=text[:12000], questions=questions_text)
+        full_text = "\n".join(
+            [p.extract_text() for p in reader.pages if p.extract_text()]
         )
 
+        chunks = chunk_text(full_text)
+        text = "\n".join(chunks)
+
+        print("[SERVER] Page loaded")
+        print(f"[PDF] Total pages: {len(reader.pages)}")
+        print(f"[CHUNKS] Created: {len(chunks)}")
+        print(f"[CHUNKS] Text length: {len(text)} characters")
+
+        # ---------------------------
+        # Generate questions (AI)
+        # ---------------------------
+        set_progress(30, "Generating questions...")
+        q_result = llm.invoke(
+            question_prompt.format(context=text[:6000])
+        )
+
+        questions = [
+            q.strip() for q in q_result.content.split("\n") if q.strip()
+        ][:5]
+
+        questions_text = "\n".join(questions)
+
+        # ---------------------------
+        # Generate answers
+        # ---------------------------
+        set_progress(60, "AI thinking...")
+        a_result = llm.invoke(
+            answer_prompt.format(
+                context=text[:12000],
+                questions=questions_text
+            )
+        )
+
+        answer_text = a_result.content
+
         set_progress(90, "Formatting answer...")
-        answers = result.strip().split("\n\n")
+        answers = [a.strip() for a in answer_text.split("\n\n") if a.strip()]
 
         result_data["answers"] = answers
         set_progress(100, "Done")

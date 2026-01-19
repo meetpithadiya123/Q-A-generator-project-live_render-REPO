@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>PDF AI Assistant</title>
+  <title>Meet</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
 <header class="topbar">
-  <b>📘 PDF AI Assistant</b>
+  <b>📘 Question - Answer generater AI Model</b>
   <span>by Meet Pithadiya</span>
 </header>
 
@@ -53,13 +53,13 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   welcome.style.display = "none";
 
-  // show user bubble immediately
+  // user bubble
   const userBubble = document.createElement("div");
   userBubble.className = "bubble user";
   userBubble.innerText = input.files[0].name;
   chat.appendChild(userBubble);
 
-  // show progress
+  // progress
   box.classList.remove("hidden");
   btn.disabled = true;
   btn.innerText = "Generating...";
@@ -67,10 +67,8 @@ form.addEventListener("submit", async e => {
   const data = new FormData();
   data.append("file", input.files[0]);
 
-  // start upload
   await fetch("/upload", { method: "POST", body: data });
 
-  // poll progress
   const interval = setInterval(async () => {
     const res = await fetch("/progress");
     const p = await res.json();
@@ -85,9 +83,17 @@ form.addEventListener("submit", async e => {
 
       const aiBubble = document.createElement("div");
       aiBubble.className = "bubble ai";
-      aiBubble.innerHTML = json.answers
-        .map(a => `<p>${a.replace(/\n/g, "<br>")}</p>`)
-        .join("");
+
+      aiBubble.innerHTML = json.answers.map(a => {
+        const lines = a.split("\n").map(line => {
+          if (line.trim().startsWith("Q")) {
+            return `<b>${line}</b>`;
+          }
+          return line;
+        });
+        return `<p>${lines.join("<br>")}</p>`;
+      }).join("");
+
       chat.appendChild(aiBubble);
 
       box.classList.add("hidden");
@@ -101,6 +107,7 @@ form.addEventListener("submit", async e => {
   }, 400);
 });
 </script>
+
 
 </body>
 </html>

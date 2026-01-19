@@ -4,4 +4,5 @@ pypdf
 jinja2
 python-multipart
 langchain-core
-langchain-ollama
+groq
+langchain-groq
