@@ -160,6 +160,8 @@ async def upload_pdf(file: UploadFile = File(...)):
     progress["percent"] = 0
     progress["msg"] = "Starting..."
 
+    result_data.clear()   # 🔥 IMPORTANT FIX
+
     path = os.path.join(UPLOAD_DIR, file.filename)
     with open(path, "wb") as f:
         f.write(await file.read())

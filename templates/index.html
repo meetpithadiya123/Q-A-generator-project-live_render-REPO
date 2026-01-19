@@ -81,6 +81,8 @@ form.addEventListener("submit", async e => {
       const result = await fetch("/result");
       const json = await result.json();
 
+      document.querySelectorAll(".bubble.ai").forEach(e => e.remove()); // ✅ FIX
+      
       const aiBubble = document.createElement("div");
       aiBubble.className = "bubble ai";
 
