@@ -1,12 +1,1 @@
-# Interview-Question-Creator-Project
-
-### How to run?
-
-1. Create an environment
-
-```bash
-conda create -n interview python=3.11 -y
-
-conda activate interview
-
-pip install -r requirements.txt
+Using GroqCloud API (LLaMA 3.1) for ultra-fast LLM inference
