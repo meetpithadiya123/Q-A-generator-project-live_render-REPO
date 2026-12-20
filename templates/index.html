@@ -1,115 +1,281 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Meet</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Turn your course PDFs into focused exam questions and answers.">
+  <title>StudyPrep — Your AI study partner</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="StudyPrep home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v16H7.75A2.75 2.75 0 0 0 5 20.75v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M5 5v15.75A2.25 2.25 0 0 1 7.25 18.5H20M9 6.5h7M9 10h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">StudyPrep<span class="brand-period">.</span></span>
+    </a>
+    <div class="topbar-note">
+      <span class="status-dot" aria-hidden="true"></span>
+      Your AI study partner
+    </div>
+  </header>
 
-<header class="topbar">
-  <b>📘 Question - Answer generater AI Model</b>
-  <span>by Meet Pithadiya</span>
-</header>
+  <main class="page-shell">
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="eyebrow"><span aria-hidden="true">✦</span> STUDY SMARTER, NOT LONGER</div>
+      <h1 id="pageTitle">From course notes<br>to <span>exam-ready.</span></h1>
+      <p class="hero-copy">Upload a PDF and get focused questions with concise answers, made for your next study session.</p>
+    </section>
 
-<main class="chat" id="chat">
-  <div class="welcome" id="welcome">👋 Upload a PDF and click Generate</div>
-</main>
+    <section class="generator-card" aria-labelledby="uploadTitle">
+      <div class="card-heading">
+        <div>
+          <p class="section-kicker">YOUR STUDY SESSION</p>
+          <h2 id="uploadTitle">Create a study set</h2>
+        </div>
+        <span class="time-chip"><span aria-hidden="true">◷</span> Usually under a minute</span>
+      </div>
 
-<!-- Progress bar -->
-<div id="progressBox" class="progress hidden">
-  <div id="progressBar"></div>
-  <div id="progressText">0%</div>
-</div>
+      <form id="uploadForm" class="upload-form">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <input type="file" id="fileInput" accept=".pdf,application/pdf" aria-label="Choose a PDF file">
+          <span class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="dropzone-title">Drop your PDF here</span>
+          <span class="dropzone-copy">or <span class="browse-link">browse files</span></span>
+          <span class="file-type">PDF files only</span>
+        </label>
 
-<!-- Footer -->
-<footer class="footer">
-  <form id="uploadForm">
-    <label class="file-pill">
-      <span id="fileName">Upload PDF</span>
-      <input type="file" id="fileInput" hidden required>
-    </label>
-    <button id="generateBtn">Generate</button>
-  </form>
-</footer>
+        <div class="file-details hidden" id="fileDetails" aria-live="polite">
+          <span class="pdf-icon" aria-hidden="true">PDF</span>
+          <span class="file-copy">
+            <span class="file-name" id="fileName"></span>
+            <span class="file-size" id="fileSize"></span>
+          </span>
+          <span class="file-ready" aria-label="File ready">✓</span>
+        </div>
 
-<script>
-const input = document.getElementById("fileInput");
-const fileName = document.getElementById("fileName");
-const form = document.getElementById("uploadForm");
-const btn = document.getElementById("generateBtn");
-const bar = document.getElementById("progressBar");
-const text = document.getElementById("progressText");
-const box = document.getElementById("progressBox");
-const chat = document.getElementById("chat");
-const welcome = document.getElementById("welcome");
+        <button id="generateBtn" class="generate-button" type="submit" disabled>
+          <span id="buttonLabel">Choose a PDF to continue</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <p class="privacy-note"><span aria-hidden="true">🔒</span> Your document is used only to create your study set.</p>
+      </form>
 
-input.addEventListener("change", () => {
-  if (input.files.length) {
-    fileName.innerText = input.files[0].name;
-  }
-});
+      <div id="progressBox" class="progress-box hidden" aria-live="polite">
+        <div class="progress-heading">
+          <span id="progressMessage">Preparing your study set…</span>
+          <strong id="progressText">0%</strong>
+        </div>
+        <div class="progress-track" id="progressTrack" role="progressbar" aria-label="PDF processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+      </div>
+    </section>
 
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  welcome.style.display = "none";
+    <div id="statusMessage" class="status-message hidden" role="alert"></div>
 
-  // user bubble
-  const userBubble = document.createElement("div");
-  userBubble.className = "bubble user";
-  userBubble.innerText = input.files[0].name;
-  chat.appendChild(userBubble);
+    <section class="results" id="chat" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon" aria-hidden="true">✧</div>
+        <div>
+          <h2>Your next study session starts here</h2>
+          <p>Upload lecture notes, a textbook chapter, or any course PDF to get started.</p>
+        </div>
+      </div>
+    </section>
 
-  // progress
-  box.classList.remove("hidden");
-  btn.disabled = true;
-  btn.innerText = "Generating...";
+    <footer class="page-footer">
+      <span>Made for curious minds.</span>
+      <span>StudyPrep <span aria-hidden="true">·</span> Learn with focus</span>
+    </footer>
+  </main>
 
-  const data = new FormData();
-  data.append("file", input.files[0]);
+  <script>
+    const input = document.getElementById("fileInput");
+    const form = document.getElementById("uploadForm");
+    const btn = document.getElementById("generateBtn");
+    const buttonLabel = document.getElementById("buttonLabel");
+    const dropzone = document.getElementById("dropzone");
+    const fileDetails = document.getElementById("fileDetails");
+    const fileName = document.getElementById("fileName");
+    const fileSize = document.getElementById("fileSize");
+    const bar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const progressMessage = document.getElementById("progressMessage");
+    const progressTrack = document.getElementById("progressTrack");
+    const progressBox = document.getElementById("progressBox");
+    const statusMessage = document.getElementById("statusMessage");
+    const chat = document.getElementById("chat");
+    const welcome = document.getElementById("welcome");
+    let isProcessing = false;
 
-  await fetch("/upload", { method: "POST", body: data });
-
-  const interval = setInterval(async () => {
-    const res = await fetch("/progress");
-    const p = await res.json();
-    bar.style.width = p.percent + "%";
-    text.innerText = p.percent + "% – " + p.msg;
-
-    if (p.percent >= 100) {
-      clearInterval(interval);
-
-      const result = await fetch("/result");
-      const json = await result.json();
-
-      document.querySelectorAll(".bubble.ai").forEach(e => e.remove()); // ✅ FIX
-      
-      const aiBubble = document.createElement("div");
-      aiBubble.className = "bubble ai";
-
-      aiBubble.innerHTML = json.answers.map(a => {
-        const lines = a.split("\n").map(line => {
-          if (line.trim().startsWith("Q")) {
-            return `<b>${line}</b>`;
-          }
-          return line;
-        });
-        return `<p>${lines.join("<br>")}</p>`;
-      }).join("");
-
-      chat.appendChild(aiBubble);
-
-      box.classList.add("hidden");
-      btn.disabled = false;
-      btn.innerText = "Generate";
-
-      input.value = "";
-      fileName.innerText = "Upload PDF";
+    function showStatus(message) {
+      statusMessage.textContent = message;
+      statusMessage.classList.remove("hidden");
     }
 
-  }, 400);
-});
-</script>
+    function clearStatus() {
+      statusMessage.textContent = "";
+      statusMessage.classList.add("hidden");
+    }
 
+    function formatFileSize(bytes) {
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
 
+    function updateSelectedFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        input.value = "";
+        fileDetails.classList.add("hidden");
+        btn.disabled = true;
+        buttonLabel.textContent = "Choose a PDF to continue";
+        showStatus("Please choose a PDF file.");
+        return;
+      }
+
+      clearStatus();
+      fileName.textContent = file.name;
+      fileSize.textContent = formatFileSize(file.size);
+      fileDetails.classList.remove("hidden");
+      btn.disabled = isProcessing;
+      buttonLabel.textContent = "Generate my study set";
+    }
+
+    input.addEventListener("change", () => updateSelectedFile(input.files[0]));
+
+    ["dragenter", "dragover"].forEach(eventName => {
+      dropzone.addEventListener(eventName, event => {
+        event.preventDefault();
+        if (!isProcessing) dropzone.classList.add("is-dragging");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+      dropzone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropzone.classList.remove("is-dragging");
+      });
+    });
+
+    dropzone.addEventListener("drop", event => {
+      if (isProcessing) return;
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      input.files = event.dataTransfer.files;
+      updateSelectedFile(file);
+    });
+
+    function renderAnswers(answers) {
+      document.querySelectorAll(".bubble.ai").forEach(element => element.remove());
+
+      const result = document.createElement("article");
+      result.className = "bubble ai";
+
+      const heading = document.createElement("div");
+      heading.className = "result-heading";
+      heading.innerHTML = '<span class="result-sparkle" aria-hidden="true">✦</span><div><span class="section-kicker">YOUR STUDY SET</span><h2>Questions &amp; answers</h2></div>';
+      result.appendChild(heading);
+
+      const answerList = document.createElement("div");
+      answerList.className = "answer-list";
+      answers.forEach(answer => {
+        const item = document.createElement("div");
+        item.className = "answer-item";
+        String(answer).split("\n").forEach((line, index, lines) => {
+          const question = line.trim().match(/^(Q\d+\.)\s*(.*)$/i);
+          if (question) {
+            const strong = document.createElement("strong");
+            strong.textContent = `${question[1]} ${question[2]}`;
+            item.appendChild(strong);
+          } else {
+            item.appendChild(document.createTextNode(line));
+          }
+          if (index < lines.length - 1) item.appendChild(document.createElement("br"));
+        });
+        answerList.appendChild(item);
+      });
+      result.appendChild(answerList);
+      chat.appendChild(result);
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function setProgress(percent, message) {
+      const value = Math.max(0, Math.min(100, Number(percent) || 0));
+      bar.style.width = `${value}%`;
+      progressText.textContent = `${value}%`;
+      progressMessage.textContent = message || "Working on your study set…";
+      progressTrack.setAttribute("aria-valuenow", String(value));
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const file = input.files[0];
+      if (!file || isProcessing) {
+        if (!file) showStatus("Choose a PDF before generating your study set.");
+        return;
+      }
+
+      clearStatus();
+      isProcessing = true;
+      welcome.classList.add("hidden");
+      const userBubble = document.createElement("div");
+      userBubble.className = "bubble user";
+      userBubble.textContent = file.name;
+      chat.appendChild(userBubble);
+
+      progressBox.classList.remove("hidden");
+      btn.disabled = true;
+      buttonLabel.textContent = "Creating your study set…";
+      setProgress(0, "Uploading your PDF…");
+
+      try {
+        const data = new FormData();
+        data.append("file", file);
+        const uploadResponse = await fetch("/upload", { method: "POST", body: data });
+        if (!uploadResponse.ok) throw new Error(`Upload failed (${uploadResponse.status}). Please try again.`);
+
+        while (true) {
+          await new Promise(resolve => setTimeout(resolve, 700));
+          const progressResponse = await fetch("/progress");
+          if (!progressResponse.ok) throw new Error("Could not check the generation progress. Please try again.");
+          const progress = await progressResponse.json();
+          setProgress(progress.percent, progress.msg);
+
+          if (progress.percent >= 100) {
+            const resultResponse = await fetch("/result");
+            if (!resultResponse.ok) throw new Error("Your study set could not be loaded. Please try again.");
+            const result = await resultResponse.json();
+            if (progress.msg === "Error") {
+              throw new Error(Array.isArray(result.answers) ? result.answers.join(" ") : "The PDF could not be processed.");
+            }
+            renderAnswers(Array.isArray(result.answers) ? result.answers : []);
+            break;
+          }
+        }
+      } catch (error) {
+        showStatus(error.message || "Something went wrong. Please try again.");
+      } finally {
+        isProcessing = false;
+        progressBox.classList.add("hidden");
+        input.value = "";
+        fileDetails.classList.add("hidden");
+        btn.disabled = true;
+        buttonLabel.textContent = "Choose a PDF to continue";
+      }
+    });
+  </script>
 </body>
 </html>
