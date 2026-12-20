@@ -1,57 +1,64 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7fb">
-  <meta name="description" content="Turn your course PDFs into focused exam questions and answers.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f6fb" />
+  <meta name="description" content="Turn your course PDFs into focused exam questions and answers." />
   <title>StudyPrep — Your AI study partner</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/" aria-label="StudyPrep home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none">
-          <path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v16H7.75A2.75 2.75 0 0 0 5 20.75v-16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-          <path d="M5 5v15.75A2.25 2.25 0 0 1 7.25 18.5H20M9 6.5h7M9 10h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v16H7.75A2.75 2.75 0 0 0 5 20.75v-16Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M5 5v15.75A2.25 2.25 0 0 1 7.25 18.5H20M9 6.5h7M9 10h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
         </svg>
       </span>
       <span class="brand-name">StudyPrep<span class="brand-period">.</span></span>
     </a>
-    <div class="topbar-note">
-      <span class="status-dot" aria-hidden="true"></span>
-      Your AI study partner
+
+    <div class="topbar-actions">
+      <div class="topbar-status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>AI Ready</span>
+      </div>
+      <button type="button" class="new-session-btn" id="newSessionBtn">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>New Session</span>
+      </button>
     </div>
   </header>
 
-  <main class="page-shell">
-    <section class="hero" aria-labelledby="pageTitle">
-      <div class="eyebrow"><span aria-hidden="true">✦</span> STUDY SMARTER, NOT LONGER</div>
-      <h1 id="pageTitle">From course notes<br>to <span>exam-ready.</span></h1>
-      <p class="hero-copy">Upload a PDF and get focused questions with concise answers, made for your next study session.</p>
-    </section>
-
-    <section class="generator-card" aria-labelledby="uploadTitle">
-      <div class="card-heading">
-        <div>
-          <p class="section-kicker">YOUR STUDY SESSION</p>
-          <h2 id="uploadTitle">Create a study set</h2>
-        </div>
-        <span class="time-chip"><span aria-hidden="true">◷</span> Usually under a minute</span>
+  <main class="workspace">
+    <!-- Left Sidebar: Upload & Progress -->
+    <aside class="sidebar" aria-labelledby="uploadTitle">
+      <div class="sidebar-header">
+        <p class="section-kicker">YOUR STUDY SESSION</p>
+        <h1 id="uploadTitle">Upload Course PDF</h1>
+        <p class="sidebar-subtitle">Extract high-yield exam questions and concise answers.</p>
       </div>
 
       <form id="uploadForm" class="upload-form">
         <label class="dropzone" id="dropzone" for="fileInput">
-          <input type="file" id="fileInput" accept=".pdf,application/pdf" aria-label="Choose a PDF file">
+          <input type="file" id="fileInput" accept=".pdf,application/pdf" aria-label="Choose a PDF file" />
           <span class="upload-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </span>
-          <span class="dropzone-title">Drop your PDF here</span>
-          <span class="dropzone-copy">or <span class="browse-link">browse files</span></span>
-          <span class="file-type">PDF files only</span>
+          <span class="dropzone-title">Drop your PDF here or <span class="browse-link">browse</span></span>
+          <div class="dropzone-pills">
+            <span class="spec-pill">PDF only</span>
+            <span class="spec-pill">Max 32MB</span>
+          </div>
         </label>
 
         <div class="file-details hidden" id="fileDetails" aria-live="polite">
@@ -61,15 +68,15 @@
             <span class="file-size" id="fileSize"></span>
           </span>
           <span class="file-ready" aria-label="File ready">✓</span>
+          <button type="button" class="remove-file-btn" id="removeFileBtn" aria-label="Remove selected PDF">×</button>
         </div>
 
         <button id="generateBtn" class="generate-button" type="submit" disabled>
-          <span id="buttonLabel">Choose a PDF to continue</span>
+          <span id="buttonLabel">Generate Study Set</span>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <p class="privacy-note"><span aria-hidden="true">🔒</span> Your document is used only to create your study set.</p>
       </form>
 
       <div id="progressBox" class="progress-box hidden" aria-live="polite">
@@ -81,24 +88,53 @@
           <div id="progressBar" class="progress-bar"></div>
         </div>
       </div>
-    </section>
 
-    <div id="statusMessage" class="status-message hidden" role="alert"></div>
+      <div id="statusMessage" class="status-message hidden" role="alert"></div>
 
-    <section class="results" id="chat" aria-live="polite">
-      <div class="welcome" id="welcome">
-        <div class="welcome-icon" aria-hidden="true">✧</div>
-        <div>
-          <h2>Your next study session starts here</h2>
-          <p>Upload lecture notes, a textbook chapter, or any course PDF to get started.</p>
+      <p class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        Processed privately for your current session.
+      </p>
+    </aside>
+
+    <!-- Right Main Panel: Study Sheet Output -->
+    <section class="main-panel" id="resultsPanel" aria-live="polite">
+      <div class="empty-state" id="welcome">
+        <div class="empty-icon" aria-hidden="true">✦</div>
+        <h2>Your study sheet will appear here</h2>
+        <p>Upload lecture notes, a textbook chapter, or any course PDF on the left to generate focused exam questions and answers.</p>
+      </div>
+
+      <div id="studyOutput" class="study-output hidden">
+        <div class="results-header">
+          <div>
+            <p class="section-kicker" id="studyMeta">STUDY SET GENERATED</p>
+            <h2>Questions &amp; answers</h2>
+          </div>
+          <div class="results-toolbar">
+            <button type="button" class="tool-btn" id="copyAllBtn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <span>Copy All</span>
+            </button>
+            <button type="button" class="tool-btn" id="printBtn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="6" y="14" width="12" height="8" rx="1" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <span>Print</span>
+            </button>
+          </div>
         </div>
+
+        <div id="answerList" class="answer-list"></div>
       </div>
     </section>
-
-    <footer class="page-footer">
-      <span>Made for curious minds.</span>
-      <span>StudyPrep <span aria-hidden="true">·</span> Learn with focus</span>
-    </footer>
   </main>
 
   <script>
@@ -110,15 +146,23 @@
     const fileDetails = document.getElementById("fileDetails");
     const fileName = document.getElementById("fileName");
     const fileSize = document.getElementById("fileSize");
+    const removeFileBtn = document.getElementById("removeFileBtn");
+    const newSessionBtn = document.getElementById("newSessionBtn");
     const bar = document.getElementById("progressBar");
     const progressText = document.getElementById("progressText");
     const progressMessage = document.getElementById("progressMessage");
     const progressTrack = document.getElementById("progressTrack");
     const progressBox = document.getElementById("progressBox");
     const statusMessage = document.getElementById("statusMessage");
-    const chat = document.getElementById("chat");
     const welcome = document.getElementById("welcome");
+    const studyOutput = document.getElementById("studyOutput");
+    const studyMeta = document.getElementById("studyMeta");
+    const answerList = document.getElementById("answerList");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const printBtn = document.getElementById("printBtn");
+
     let isProcessing = false;
+    let latestAnswers = [];
 
     function showStatus(message) {
       statusMessage.textContent = message;
@@ -135,14 +179,18 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
+    function resetFileInput() {
+      input.value = "";
+      fileDetails.classList.add("hidden");
+      btn.disabled = true;
+      buttonLabel.textContent = "Generate Study Set";
+    }
+
     function updateSelectedFile(file) {
       if (!file) return;
       if (!file.name.toLowerCase().endsWith(".pdf")) {
-        input.value = "";
-        fileDetails.classList.add("hidden");
-        btn.disabled = true;
-        buttonLabel.textContent = "Choose a PDF to continue";
-        showStatus("Please choose a PDF file.");
+        resetFileInput();
+        showStatus("Please choose a valid PDF file.");
         return;
       }
 
@@ -151,10 +199,102 @@
       fileSize.textContent = formatFileSize(file.size);
       fileDetails.classList.remove("hidden");
       btn.disabled = isProcessing;
-      buttonLabel.textContent = "Generate my study set";
+      buttonLabel.textContent = "Generate Study Set";
+    }
+
+    function setProgress(percent, message) {
+      const value = Math.max(0, Math.min(100, Number(percent) || 0));
+      bar.style.width = `${value}%`;
+      progressText.textContent = `${value}%`;
+      progressMessage.textContent = message || "Working on your study set…";
+      progressTrack.setAttribute("aria-valuenow", String(value));
+    }
+
+    function renderAnswers(answers) {
+      latestAnswers = answers;
+      answerList.innerHTML = "";
+
+      const countLabel = answers.length === 1 ? "1 ITEM" : `${answers.length} ITEMS`;
+      studyMeta.textContent = `STUDY SET GENERATED · ${countLabel}`;
+
+      answers.forEach((answer, idx) => {
+        const card = document.createElement("article");
+        card.className = "answer-card";
+
+        const lines = String(answer).split("\n").filter(line => line.trim() !== "");
+        const firstLine = lines[0] || "";
+        const match = firstLine.trim().match(/^(Q\d+)\.?\s*(.*)$/i);
+
+        const qHeader = document.createElement("div");
+        qHeader.className = "question-row";
+
+        const badge = document.createElement("span");
+        badge.className = "q-badge";
+        badge.textContent = match ? match[1].toUpperCase() : `Q${idx + 1}`;
+
+        const qTitle = document.createElement("h3");
+        qTitle.className = "question-title";
+        qTitle.textContent = match ? match[2] : firstLine;
+
+        qHeader.appendChild(badge);
+        qHeader.appendChild(qTitle);
+        card.appendChild(qHeader);
+
+        const bodyLines = match ? lines.slice(1) : lines.slice(1);
+        if (bodyLines.length > 0) {
+          const answerBody = document.createElement("p");
+          answerBody.className = "answer-body";
+          bodyLines.forEach((line, lineIdx) => {
+            answerBody.appendChild(document.createTextNode(line));
+            if (lineIdx < bodyLines.length - 1) {
+              answerBody.appendChild(document.createElement("br"));
+            }
+          });
+          card.appendChild(answerBody);
+        }
+
+        answerList.appendChild(card);
+      });
+
+      welcome.classList.add("hidden");
+      studyOutput.classList.remove("hidden");
+      studyOutput.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     input.addEventListener("change", () => updateSelectedFile(input.files[0]));
+
+    removeFileBtn.addEventListener("click", () => {
+      if (!isProcessing) {
+        resetFileInput();
+        clearStatus();
+      }
+    });
+
+    newSessionBtn.addEventListener("click", () => {
+      if (isProcessing) return;
+      clearStatus();
+      resetFileInput();
+      progressBox.classList.add("hidden");
+      setProgress(0, "Preparing your study set…");
+      latestAnswers = [];
+      answerList.innerHTML = "";
+      studyOutput.classList.add("hidden");
+      welcome.classList.remove("hidden");
+    });
+
+    copyAllBtn.addEventListener("click", async () => {
+      if (!latestAnswers.length) return;
+      try {
+        await navigator.clipboard.writeText(latestAnswers.join("\n\n"));
+        const label = copyAllBtn.querySelector("span");
+        label.textContent = "Copied!";
+        setTimeout(() => (label.textContent = "Copy All"), 1600);
+      } catch {
+        showStatus("Could not copy automatically. Please select the text to copy.");
+      }
+    });
+
+    printBtn.addEventListener("click", () => window.print());
 
     ["dragenter", "dragover"].forEach(eventName => {
       dropzone.addEventListener(eventName, event => {
@@ -178,48 +318,6 @@
       updateSelectedFile(file);
     });
 
-    function renderAnswers(answers) {
-      document.querySelectorAll(".bubble.ai").forEach(element => element.remove());
-
-      const result = document.createElement("article");
-      result.className = "bubble ai";
-
-      const heading = document.createElement("div");
-      heading.className = "result-heading";
-      heading.innerHTML = '<span class="result-sparkle" aria-hidden="true">✦</span><div><span class="section-kicker">YOUR STUDY SET</span><h2>Questions &amp; answers</h2></div>';
-      result.appendChild(heading);
-
-      const answerList = document.createElement("div");
-      answerList.className = "answer-list";
-      answers.forEach(answer => {
-        const item = document.createElement("div");
-        item.className = "answer-item";
-        String(answer).split("\n").forEach((line, index, lines) => {
-          const question = line.trim().match(/^(Q\d+\.)\s*(.*)$/i);
-          if (question) {
-            const strong = document.createElement("strong");
-            strong.textContent = `${question[1]} ${question[2]}`;
-            item.appendChild(strong);
-          } else {
-            item.appendChild(document.createTextNode(line));
-          }
-          if (index < lines.length - 1) item.appendChild(document.createElement("br"));
-        });
-        answerList.appendChild(item);
-      });
-      result.appendChild(answerList);
-      chat.appendChild(result);
-      result.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function setProgress(percent, message) {
-      const value = Math.max(0, Math.min(100, Number(percent) || 0));
-      bar.style.width = `${value}%`;
-      progressText.textContent = `${value}%`;
-      progressMessage.textContent = message || "Working on your study set…";
-      progressTrack.setAttribute("aria-valuenow", String(value));
-    }
-
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const file = input.files[0];
@@ -230,15 +328,9 @@
 
       clearStatus();
       isProcessing = true;
-      welcome.classList.add("hidden");
-      const userBubble = document.createElement("div");
-      userBubble.className = "bubble user";
-      userBubble.textContent = file.name;
-      chat.appendChild(userBubble);
-
       progressBox.classList.remove("hidden");
       btn.disabled = true;
-      buttonLabel.textContent = "Creating your study set…";
+      buttonLabel.textContent = "Generating…";
       setProgress(0, "Uploading your PDF…");
 
       try {
@@ -250,7 +342,7 @@
         while (true) {
           await new Promise(resolve => setTimeout(resolve, 700));
           const progressResponse = await fetch("/progress");
-          if (!progressResponse.ok) throw new Error("Could not check the generation progress. Please try again.");
+          if (!progressResponse.ok) throw new Error("Could not check generation progress. Please try again.");
           const progress = await progressResponse.json();
           setProgress(progress.percent, progress.msg);
 
@@ -269,11 +361,8 @@
         showStatus(error.message || "Something went wrong. Please try again.");
       } finally {
         isProcessing = false;
-        progressBox.classList.add("hidden");
-        input.value = "";
-        fileDetails.classList.add("hidden");
-        btn.disabled = true;
-        buttonLabel.textContent = "Choose a PDF to continue";
+        btn.disabled = !input.files[0];
+        buttonLabel.textContent = "Generate Study Set";
       }
     });
   </script>
